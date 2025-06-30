@@ -1,0 +1,50 @@
+# Filename: Generate-M365UsageReport.ps1
+
+# Connect to required services
+Write-Host "Connecting to Microsoft 365 Services..."
+Connect-MsolService
+Connect-ExchangeOnline -ShowBanner:$false
+Connect-SPOService -Url "https://sascosg-admin.sharepoint.com"
+
+# Create output object list
+$report = @()
+
+# Get users and license info
+$users = Get-MsolUser -All | Where-Object { $_.isLicensed -eq $true }
+
+foreach ($user in $users) {
+    $upn = $user.UserPrincipalName
+    $displayName = $user.DisplayName
+    $licenses = ($user.Licenses | ForEach-Object { $_.AccountSkuId }) -join ", "
+
+    # Get mailbox size
+    $mailboxStats = Get-MailboxStatistics -Identity $upn -ErrorAction SilentlyContinue
+    $mailboxSize = if ($mailboxStats) { $mailboxStats.TotalItemSize.ToString().Split("(")[0].Trim() } else { "N/A" }
+
+    # Add to report
+    $report += [PSCustomObject]@{
+        DisplayName     = $displayName
+        UserPrincipal   = $upn
+        Licenses        = $licenses
+        MailboxSize     = $mailboxSize
+    }
+}
+
+# Get SharePoint site storage (site-level)
+$sites = Get-SPOSite -Limit All
+foreach ($site in $sites) {
+    $report += [PSCustomObject]@{
+        DisplayName     = "SharePoint Site"
+        UserPrincipal   = $site.Owner
+        Licenses        = "N/A"
+        MailboxSize     = "N/A"
+        SiteUrl         = $site.Url
+        SiteStorageMB   = $site.StorageUsageCurrent
+    }
+}
+
+# Export to CSV
+$exportPath = "C:\Users\RogerGoh\Downloads\Microsoft365_Usage_Report.csv"
+$report | Export-Csv -Path $exportPath -NoTypeInformation -Encoding UTF8
+
+Write-Host "✅ Report saved to: $exportPath"
