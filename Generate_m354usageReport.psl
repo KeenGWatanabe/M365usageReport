@@ -42,7 +42,6 @@ foreach ($site in $sites) {
         SiteStorageMB   = $site.StorageUsageCurrent
     }
 }
-
 # Export to CSV
 $exportPath = "C:\Users\RogerGoh\Downloads\Microsoft365_Usage_Report.csv"
 $report | Export-Csv -Path $exportPath -NoTypeInformation -Encoding UTF8
