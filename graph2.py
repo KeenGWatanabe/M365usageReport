@@ -1,6 +1,8 @@
 from msal import PublicClientApplication
 import requests, pandas as pd
 import os, time
+import csv
+from io import StringIO
 
 print("🚀 Script started")
 
@@ -39,36 +41,56 @@ if 'access_token' in result:
         sku_map[sku['skuId']] = sku['skuPartNumber']
 
     report = []
+    # 📥 Get mailbox usage report (runs once, outside loop)
+    mailbox_dict = {}
+    try: 
+        detail_url = "https://graph.microsoft.com/beta/reports/getMailboxUsageDetail(period='D365')" 
+        response = requests.get(detail_url, headers=headers)
+        response.raise_for_status()  # Ensure we raise an error for bad responses
+        
+        csv_data = response.text
+        reader = csv.DictReader(StringIO(csv_data))
+        
+        mailbox_dict = {
+            row.get('User Principal Name', '').strip().lower(): row.get('Storage Used (Byte)', '0').strip()
+            for row in reader
+            if row.get('User Principal Name') and row.get('Storage Used (Byte)')
+        }
+        print(f"📦 Parsed mailbox usage for {len(mailbox_dict)} users")
+    except Exception as e:
+        print(f"❌ Failed to fetch or parse mailbox data: {str(e)}")
+        mailbox_dict = {}
+    
+    # Updated parse function to convert bytes to MB    
+    def parse_mailbox_size(value):
+      try:
+          bytes_value = float(value)
+          return bytes_value / (1024 * 1024)  # Convert bytes to MB
+      except (TypeError, ValueError):
+          return None
 
     for user in users:
         upn = user.get('userPrincipalName')
         display = user.get('displayName')
         sku_ids = [l['skuId'] for l in user.get('assignedLicenses', [])]
         license_names = [sku_map.get(s, s) for s in sku_ids]
-
-        # Mailbox size from reports API (per-user detail not always available)
-        mailbox_size = "N/A"
-        try:
-            detail_url = f"https://graph.microsoft.com/v1.0/reports/getMailboxUsageDetail(period='D7')"
-            # Warning: returns CSV, not JSON!
-            csv_data = requests.get(detail_url, headers=headers).text
-            for line in csv_data.splitlines():
-                if upn and upn.lower() in line.lower():
-                    mailbox_size = line.split(",")[2]  # Adjust index if format changes
-                    break
-        except Exception as e:
-            mailbox_size = f"Error: {e}"
-
+        mailbox_size = parse_mailbox_size(mailbox_dict.get(upn.lower(), "N/A"))
+        
         report.append({
             "DisplayName": display,
             "UserPrincipal": upn,
             "Licenses": ", ".join(license_names),
             "MailboxSizeMB": mailbox_size
         })
+    # Generate 4 random bytes and convert to hex (8 hex characters)
+    random_suffix = os.urandom(4).hex()
 
     df = pd.DataFrame(report)
-    output_path = os.path.join(os.getcwd(), "m365_users_detailed.csv")
-    df.to_csv(output_path, index=False)
-    print(f"📄 Report saved to: {output_path}")
+    output_path = os.path.join(os.getcwd(), f"m365_users_detailed_{random_suffix}.csv")
+    try:
+      df.to_csv(output_path, index=False)
+      print(f"📄 Report saved to: {output_path}")
+    except PermissionError as e:
+        print(f"❌ Permission denied when writing CSV: {e}")
 else:
     print("❌ Authentication failed")
