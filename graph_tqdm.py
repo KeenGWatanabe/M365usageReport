@@ -27,7 +27,7 @@ if 'access_token' in result:
     # Get all users (with pagination)
     print("⏳ Fetching users...")
     users = []
-    url = "https://graph.microsoft.com/v1.0/users?$select=id,displayName,userPrincipalName,assignedLicenses"
+    url = "https://graph.microsoft.com/v1.0/users?$select=id,displayName,userPrincipalName,assignedLicenses,department"
     while url:
         response = requests.get(url, headers=headers).json()
         users.extend(response.get('value', []))
@@ -48,6 +48,7 @@ if 'access_token' in result:
         upn = user.get('userPrincipalName')
         display = user.get('displayName')
         user_id = user.get('id')
+        department = user.get('department')
         
         # Get licenses
         sku_ids = [l['skuId'] for l in user.get('assignedLicenses', [])]
@@ -73,7 +74,8 @@ if 'access_token' in result:
             "DisplayName": display,
             "UserPrincipal": upn,
             "Licenses": ", ".join(license_names),
-            "MailboxSizeMB": mailbox_size
+            "MailboxSizeMB": mailbox_size,
+            "Department": department
         })
         time.sleep(0.1)  # Rate limiting
 
