@@ -28,7 +28,7 @@ Nice work getting that all set up, Roger! To run your Python code smoothly from 
 
    Replace `your_script.py` with the actual filename, for example:
    ```bash
-   python graph_report.py
+   python graph_tqdm.py
    ```
 
 5. **After Running**
