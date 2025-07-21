@@ -14,9 +14,11 @@ Nice work getting that all set up, Roger! To run your Python code smoothly from 
    - Make sure the terminal is using **WSL** (you should see something like `roger@hostname:/mnt/...`).
    - If not, click the dropdown in the terminal and select `WSL: Ubuntu`.
 
-3. **Activate Your Virtual Environment**
+3. **Activate/Rebuild Your Virtual Environment**
    ```bash
+   python -m venv venv
    source venv/bin/activate
+   pip install -r requirements.txt
    ```
 
 4. **Run Your Python Script**
