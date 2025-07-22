@@ -20,7 +20,12 @@ Nice work getting that all set up, Roger! To run your Python code smoothly from 
    source venv/bin/activate
    pip install -r requirements.txt
    ```
+   ```shell
+   python -m venv venv
+   .\venv\Scripts\Activate.ps1
+   pip install pyinstaller
 
+   ```
 4. **Run Your Python Script**
    ```bash
    python your_script.py
