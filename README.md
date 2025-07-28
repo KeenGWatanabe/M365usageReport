@@ -1,4 +1,4 @@
-Nice work getting that all set up, Roger! To run your Python code smoothly from the VS Code terminal (especially inside WSL), here’s how to go about it:
+To run your Python code smoothly from the VS Code terminal (especially inside WSL), here’s how to go about it:
 
 ---
 
@@ -15,16 +15,19 @@ Nice work getting that all set up, Roger! To run your Python code smoothly from 
    - If not, click the dropdown in the terminal and select `WSL: Ubuntu`.
 
 3. **Activate/Rebuild Your Virtual Environment**
+
    ```bash
    python -m venv venv
-   source venv/bin/activate
+   source venv/bin/activate  (Linux / WSL)
+   .\venv\Scripts\activate   (Windows)
    pip install -r requirements.txt
+   pip install dotenv
    ```
-   ```shell
-   python -m venv venv
-   .\venv\Scripts\Activate.ps1
-   pip install pyinstaller
+# installation files
 
+   ```bash
+   pip install tqdm
+   pip install -r requirements.txt
    ```
 4. **Run Your Python Script**
    ```bash
@@ -33,7 +36,7 @@ Nice work getting that all set up, Roger! To run your Python code smoothly from 
 
    Replace `your_script.py` with the actual filename, for example:
    ```bash
-   python graph_tqdm.py
+   python graph_report.py
    ```
 
 5. **After Running**
@@ -44,5 +47,3 @@ Nice work getting that all set up, Roger! To run your Python code smoothly from 
      ```
 
 ---
-
-Let me know if you want the script to auto-generate a timestamped filename or export directly into a shared Windows-accessible folder for quick access. You're running this like a pro.

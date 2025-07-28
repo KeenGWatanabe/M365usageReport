@@ -7,10 +7,10 @@ from tqdm import tqdm  # For progress bar
 print("🚀 Script started")
 
 # Auth setup (unchanged)
-client_id = '193b1b22-bf91-4ea0-97c5-a7f695c66680'
-tenant_id = '59f078e1-e31b-4c6f-a065-784102e9823d'
-authority = f'https://login.microsoftonline.com/{tenant_id}'
-scopes = ['User.Read.All', 'Directory.Read.All', 'MailboxSettings.Read']  # Removed Reports.Read.All
+client_id = os.getenv('CLIENT_ID')
+tenant_id = os.getenv('TENANT_ID')
+authority = f"{os.getenv('AUTHORITY')}/{tenant_id}"
+scopes = os.getenv('SCOPES').split()  
 
 app = PublicClientApplication(client_id, authority=authority)
 flow = app.initiate_device_flow(scopes=scopes)

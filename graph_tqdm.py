@@ -1,25 +1,18 @@
-# created by RogerGoh
-# created on: 20250722
-# version: 1.0
-# brief description: "This script authenticates with Microsoft Graph API, extracts active users and their license allocation, and saves it to a CSV file."
-
-# updated by: RogerGoh
-# updated on:
-# version: 1.1
-# summary of changes: 
-
 from msal import PublicClientApplication
 import requests, pandas as pd
 import os, time
 from tqdm import tqdm  # For progress bar
+from dotenv import load_dotenv
+
+load_dotenv() 
 
 print("🚀 Script started")
 
 # Auth setup (unchanged)
-client_id = '193b1b22-bf91-4ea0-97c5-a7f695c66680'
-tenant_id = '59f078e1-e31b-4c6f-a065-784102e9823d'
-authority = f'https://login.microsoftonline.com/{tenant_id}'
-scopes = ['User.Read.All', 'Directory.Read.All', 'MailboxSettings.Read']  
+client_id = os.getenv('CLIENT_ID')
+tenant_id = os.getenv('TENANT_ID')
+authority = f"{os.getenv('AUTHORITY')}/{tenant_id}"
+scopes = os.getenv('SCOPES').split()  
 
 app = PublicClientApplication(client_id, authority=authority)
 flow = app.initiate_device_flow(scopes=scopes)
@@ -51,7 +44,7 @@ if 'access_token' in result:
         sku_map[sku['skuId']] = sku['skuPartNumber']
 
     # Get mailbox info for each user
-    # print("⏳ Fetching mailbox sizes (this may take a few minutes)...")
+    print("⏳ Fetching mailbox sizes (this may take a few minutes)...")
     report = []
     
     for user in tqdm(users):  # Progress bar
@@ -84,7 +77,7 @@ if 'access_token' in result:
             "DisplayName": display,
             "UserPrincipal": upn,
             "Licenses": ", ".join(license_names),
-            "skuPartNumber": sku_map.get(sku_ids[0], "") if sku_ids else "",
+            "MailboxSizeMB": mailbox_size,
             "Department": department
         })
         time.sleep(0.1)  # Rate limiting
