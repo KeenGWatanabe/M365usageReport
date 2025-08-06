@@ -17,7 +17,7 @@ To run your Python code smoothly from the VS Code terminal (especially inside WS
 3. **Activate/Rebuild Your Virtual Environment**
 
    ```bash
-   python -m venv venv
+   python3 -m venv venv
    source venv/bin/activate  (Linux / WSL)
    .\venv\Scripts\activate   (Windows)
    pip install -r requirements.txt
@@ -27,11 +27,11 @@ To run your Python code smoothly from the VS Code terminal (especially inside WS
 
    ```bash
    pip install tqdm
-   pip install -r requirements.txt
+  
    ```
 4. **Run Your Python Script**
    ```bash
-   python your_script.py
+   python graph_tqdm.py
    ```
 
    Replace `your_script.py` with the actual filename, for example:
